@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omi Call</title>
+  <style>
+    :root { --p: #0084FF; --pl: #EBF5FF; --g: #22C55E; --b: #E2E8F0; --t: #1E293B; --m: #64748B; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #F1F5F9; min-height: 100vh; display: grid; place-items: center; color: var(--t); }
+    .app { width: 100%; max-width: 420px; height: 100vh; max-height: 820px; background: #fff; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+    @media (min-width: 480px) { .app { height: 700px; border-radius: 26px; box-shadow: 0 20px 50px rgba(0,132,255,.15); } }
+    .app.no-ss { user-select: none; -webkit-user-select: none; }
+    .app.blur > *:not(.toast) { filter: blur(14px); }
+    @media print { body { display: none !important; } }
+
+    .top { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px 8px; flex-shrink: 0; border-bottom: 1px solid #F1F5F9; }
+    .brand { display: flex; align-items: center; gap: 7px; font-size: 20px; font-weight: 700; color: var(--p); }
+    .lang-btn { border: 0; background: none; font-size: 15px; color: var(--t); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
+    .me-btn { display: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--p); color: #fff; font-weight: 700; cursor: pointer; overflow: hidden; place-items: center; flex-shrink: 0; }
+    .me-btn img, .prof-pic img, .pip img, .pip video, .st-av img, .av img, .m-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .scr { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+    .scr.on { display: flex; animation: fade .2s; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .pad { padding: 18px 24px 28px; overflow-y: auto; }
+
+    .hero-ic { width: 64px; height: 64px; border-radius: 50%; background: var(--p); display: grid; place-items: center; margin: 14px auto 22px; box-shadow: 0 6px 18px rgba(0,132,255,.22); }
+    .h-title { font-size: 25px; font-weight: 700; text-align: center; margin-bottom: 14px; }
+    .h-desc { font-size: 15.5px; color: #334155; text-align: center; line-height: 1.45; margin-bottom: 14px; padding: 0 6px; }
+    .h-terms { font-size: 12.5px; color: var(--m); text-align: center; line-height: 1.45; margin-bottom: 24px; padding: 0 10px; }
+    .sync { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; margin-bottom: 34px; cursor: pointer; user-select: none; }
+    .sync input { width: 17px; height: 17px; accent-color: var(--p); }
+    .c-row { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; border-bottom: 1px solid var(--b); background: none; padding: 12px 4px; cursor: pointer; font-size: 17px; color: var(--t); margin-bottom: 18px; }
+    .c-row span:first-child { flex: 1; text-align: center; padding-left: 16px; }
+    .p-row { display: flex; align-items: center; gap: 14px; direction: ltr; }
+    .p-code { font-size: 18px; white-space: nowrap; }
+    .p-inp { flex: 1; min-width: 0; border: 0; border-bottom: 2px solid #38BDF8; padding: 8px 2px; font-size: 18px; outline: none; color: var(--t); background: transparent; }
+    .p-inp:focus { border-bottom-color: var(--p); }
+    .fab { width: 54px; height: 54px; border-radius: 50%; border: 0; background: #7CC8F8; color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 6px 16px rgba(0,132,255,.22); transition: .2s; }
+    .fab.ready { background: var(--p); }
+    .fab:disabled { opacity: .65; cursor: wait; }
+    .spin { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: rot .7s linear infinite; }
+    @keyframes rot { to { transform: rotate(360deg); } }
+    .err { color: #EF4444; font-size: 12.5px; min-height: 18px; margin-top: 10px; text-align: center; line-height: 1.4; }
+    .demo-skip { display: none; margin: 14px auto 0; border: 1px dashed #38BDF8; background: #F0F9FF; color: var(--p); padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    .icon-btn { border: 1px solid var(--b); background: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; font-size: 15px; flex-shrink: 0; }
+    .pill { display: inline-flex; gap: 8px; background: var(--pl); color: var(--p); padding: 6px 14px; border-radius: 20px; font-size: 13.5px; font-weight: 600; margin: 0 auto 24px; direction: ltr; }
+    .pill a { cursor: pointer; text-decoration: underline; }
+    .otps { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; direction: ltr; }
+    .otp { width: 44px; height: 50px; border: 0; border-bottom: 2px solid #CBD5E1; text-align: center; font-size: 22px; font-weight: 700; outline: none; background: transparent; }
+    .otp:focus { border-bottom-color: var(--p); }
+    .resend { text-align: center; margin: 14px 0 24px; }
+    .resend button { background: none; border: 0; color: var(--p); font-weight: 600; font-size: 14px; cursor: pointer; }
+    .resend button:disabled { color: #94A3B8; cursor: default; }
+    .btn { width: 100%; height: 48px; border: 0; border-radius: 24px; background: var(--p); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 16px rgba(0,132,255,.25); }
+    .btn.dim { opacity: .55; box-shadow: none; }
+
+    .prof-wrap { position: relative; width: 110px; height: 110px; margin: 10px auto 26px; cursor: pointer; }
+    .prof-pic { width: 100%; height: 100%; border-radius: 50%; background: var(--pl); border: 2px solid #BFDBFE; display: grid; place-items: center; overflow: hidden; }
+    .prof-cam { position: absolute; bottom: 2px; right: 2px; width: 34px; height: 34px; border-radius: 50%; background: var(--p); color: #fff; border: 2.5px solid #fff; display: grid; place-items: center; font-size: 15px; }
+
+    .search-wrap { display: none; padding: 8px 14px 4px; }
+    .search-wrap.on { display: block; }
+    .search { width: 100%; height: 38px; padding: 0 14px; border: 1px solid var(--b); border-radius: 20px; outline: none; font-size: 13.5px; background: #F8FAFC; }
+    .stories { display: flex; gap: 14px; padding: 12px 14px 10px; overflow-x: auto; border-bottom: 1px solid #F1F5F9; flex-shrink: 0; scrollbar-width: none; }
+    .stories::-webkit-scrollbar { display: none; }
+    .st-item { width: 62px; text-align: center; flex-shrink: 0; cursor: pointer; }
+    .st-ring { width: 56px; height: 56px; margin: 0 auto 5px; border-radius: 50%; padding: 2px; border: 2px solid var(--g); position: relative; }
+    .st-ring.my { border-color: transparent; padding: 0; }
+    .st-av { width: 100%; height: 100%; border-radius: 50%; background: #F1F5F9; display: grid; place-items: center; overflow: hidden; font-weight: 700; color: var(--p); }
+    .st-plus { position: absolute; bottom: -1px; right: -1px; width: 20px; height: 20px; border-radius: 50%; background: var(--p); color: #fff; border: 2px solid #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
+    .st-cnt { position: absolute; top: -2px; right: -2px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 99px; background: #4ADE80; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 1.5px solid #fff; }
+    .st-name { font-size: 11.5px; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .scroll-area { flex: 1; overflow-y: auto; }
+    .item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; cursor: pointer; border-bottom: 1px solid #F8FAFC; }
+    .item:hover { background: #F8FAFC; }
+    .av-wrap { position: relative; width: 50px; height: 50px; flex-shrink: 0; }
+    .av { width: 100%; height: 100%; border-radius: 50%; background: #CBD5E1; color: #fff; font-weight: 700; display: grid; place-items: center; overflow: hidden; border: 2px solid #86EFAC; }
+    .av-chk { position: absolute; bottom: 0; right: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--g); color: #fff; border: 1.5px solid #fff; font-size: 9px; display: grid; place-items: center; font-weight: 700; }
+    .info { flex: 1; min-width: 0; }
+    .info b { display: block; font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+    .info small { color: var(--m); font-size: 13px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .right-col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .time-row { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: #94A3B8; }
+    .call-ico { border: 0; background: none; color: var(--p); cursor: pointer; padding: 2px; display: grid; place-items: center; }
+    .acts { display: flex; gap: 6px; }
+    .act-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--pl); color: var(--p); cursor: pointer; font-size: 15px; display: grid; place-items: center; }
+    .act-btn.blk { background: #FEE2E2; color: #EF4444; }
+    .ad-ban { display: flex; align-items: center; justify-content: space-between; background: #FFFBEB; border-top: 1px solid #FDE68A; padding: 7px 14px; cursor: pointer; font-size: 12px; color: #92400E; flex-shrink: 0; }
+    .ad-tag { background: #F59E0B; color: #fff; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; margin-right: 6px; }
+    .bnav { display: flex; border-top: 1px solid var(--b); background: #fff; padding: 6px 12px 8px; gap: 8px; flex-shrink: 0; }
+    .nav-item { flex: 1; border: 0; background: none; padding: 5px; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--m); font-size: 12px; font-weight: 600; }
+    .nav-item.on { color: var(--p); background: var(--pl); }
+
+    .sub-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--b); font-size: 17px; font-weight: 700; flex-shrink: 0; }
+    .m-card { display: flex; align-items: center; gap: 14px; padding: 16px; background: linear-gradient(135deg, #EBF5FF, #F8FAFC); border-radius: 18px; margin-bottom: 16px; border: 1px solid #DBEAFE; }
+    .m-av { width: 58px; height: 58px; border-radius: 50%; background: var(--p); color: #fff; font-size: 22px; font-weight: 700; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
+    .prem-tag { background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px; display: none; margin-left: 6px; }
+    .menu-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; border-radius: 14px; cursor: pointer; border-bottom: 1px solid #F1F5F9; gap: 12px; }
+    .menu-row:hover { background: #F8FAFC; }
+    .menu-l { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .m-ic { width: 38px; height: 38px; border-radius: 11px; background: var(--pl); color: var(--p); display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
+    .m-ic.gold { background: #FEF3C7; color: #D97706; }
+    .m-ic.red { background: #FEE2E2; color: #DC2626; }
+    .m-txt b { display: block; font-size: 14.5px; font-weight: 600; }
+    .m-txt small { display: block; font-size: 12px; color: var(--m); margin-top: 2px; }
+
+    .sw { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .sw input { opacity: 0; width: 0; height: 0; }
+    .sl { position: absolute; inset: 0; background: #CBD5E1; border-radius: 99px; cursor: pointer; transition: .2s; }
+    .sl::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+    .sw input:checked + .sl { background: var(--p); }
+    .sw input:checked + .sl::before { transform: translateX(20px); }
+
+    .prem-box { background: linear-gradient(145deg, #1E293B, #0F172A); color: #fff; border-radius: 20px; padding: 18px; text-align: center; margin-bottom: 14px; border: 1px solid #F59E0B; }
+    .prem-box h2 { color: #FBBF24; font-size: 20px; margin: 4px 0; }
+    .prem-list { text-align: left; list-style: none; margin: 12px 0 0; display: grid; gap: 6px; font-size: 12.5px; color: #E2E8F0; }
+    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .plan { border: 1.5px solid var(--b); border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; position: relative; background: #fff; }
+    .plan.on { border-color: #F59E0B; background: #FFFBEB; }
+    .plan b { display: block; font-size: 16px; color: #0F172A; margin: 3px 0; }
+    .plan small { font-size: 11px; color: var(--m); }
+    .plan .tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #F59E0B; color: #fff; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 99px; white-space: nowrap; }
+    .pays { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .pay { border: 1.5px solid var(--b); border-radius: 10px; padding: 8px 4px; font-size: 11.5px; font-weight: 700; text-align: center; cursor: pointer; background: #fff; }
+    .pay.on { border-color: var(--p); background: var(--pl); color: var(--p); }
+    .prem-btn { width: 100%; height: 46px; border: 0; border-radius: 23px; background: linear-gradient(90deg, #F59E0B, #FBBF24); color: #0F172A; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 10px; }
+    .receipt { display: none; background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 18px; padding: 18px; text-align: center; }
+    .receipt.on { display: block; }
+    .sel-pill { border: 1px solid var(--b); background: #F8FAFC; padding: 5px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 600; color: var(--p); outline: none; }
+
+    .chat-top { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--b); }
+    .priv-bar { display: none; background: #FEF3C7; color: #92400E; font-size: 11.5px; font-weight: 600; text-align: center; padding: 4px 10px; }
+    .priv-bar.on { display: block; }
+    .msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: #F8FAFC; }
+    .msg { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 13.5px; line-height: 1.4; word-break: break-word; }
+    .msg.in { background: #fff; border: 1px solid var(--b); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.out { background: var(--p); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg-tick { font-size: 10px; opacity: .85; margin-left: 6px; }
+    .msg img { max-width: 195px; max-height: 220px; border-radius: 10px; display: block; object-fit: cover; }
+    .v-msg { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+    .v-play { width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255,255,255,.25); color: inherit; cursor: pointer; font-size: 11px; display: grid; place-items: center; flex-shrink: 0; }
+    .msg.in .v-play { background: var(--pl); color: var(--p); }
+    .v-bar { flex: 1; height: 4px; background: rgba(255,255,255,.35); border-radius: 4px; }
+    .msg.in .v-bar { background: var(--b); }
+    .chat-inp { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--b); background: #fff; align-items: center; }
+    .c-tool { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--pl); color: var(--p); font-size: 17px; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+    .m-inp { flex: 1; min-width: 0; height: 38px; padding: 0 13px; border: 1px solid var(--b); border-radius: 20px; font-size: 14px; outline: none; }
+    .send-btn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--p); color: #fff; font-size: 15px; cursor: pointer; flex-shrink: 0; }
+    .rec-bar { display: none; flex: 1; align-items: center; justify-content: space-between; background: #FEF2E2; border: 1px solid #FECACA; border-radius: 20px; padding: 0 12px; height: 38px; color: #DC2626; font-weight: 700; font-size: 13px; }
+    .rec-bar.on { display: flex; }
+
+    .story-ui { position: absolute; inset: 0; background: #0F172A; color: #fff; display: none; flex-direction: column; z-index: 45; }
+    .story-ui.on { display: flex; animation: fade .2s; }
+    .st-prog { height: 3px; background: rgba(255,255,255,.25); margin: 12px 14px 8px; border-radius: 3px; overflow: hidden; }
+    .st-prog div { height: 100%; width: 0%; background: #fff; transition: width 4s linear; }
+    .st-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 12px; }
+    .st-body { flex: 1; display: grid; place-items: center; padding: 12px; }
+    .st-body img { max-width: 100%; max-height: 100%; border-radius: 16px; object-fit: contain; }
+
+    .call-ui { position: absolute; inset: 0; background: linear-gradient(160deg, #003580, #0084FF 55%, #0F172A); color: #fff; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 36px 24px 32px; z-index: 40; }
+    .call-ui.on { display: flex; animation: fade .25s; }
+    .call-top { text-align: center; }
+    .call-badge { background: rgba(255,255,255,.16); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; margin-bottom: 16px; }
+    .call-av { width: 92px; height: 92px; border-radius: 50%; background: rgba(255,255,255,.2); border: 3px solid rgba(255,255,255,.5); display: grid; place-items: center; font-size: 32px; font-weight: 700; margin: 0 auto 14px; overflow: hidden; }
+    .vid-box { width: 100%; flex: 1; margin: 14px 0; border-radius: 20px; background: rgba(15,23,42,.55); border: 1px solid rgba(255,255,255,.2); position: relative; display: none; place-items: center; overflow: hidden; }
+    .vid-box.on { display: grid; }
+    .pip { position: absolute; bottom: 12px; right: 12px; width: 76px; height: 104px; border-radius: 12px; background: linear-gradient(135deg, #38BDF8, #0052CC); border: 2px solid #fff; display: grid; place-items: center; font-size: 11px; overflow: hidden; }
+    .call-ctrls { display: flex; gap: 16px; align-items: center; }
+    .c-ctrl { width: 50px; height: 50px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 19px; cursor: pointer; }
+    .c-ctrl.off { background: #fff; color: var(--t); }
+    .c-end { width: 58px; height: 58px; border-radius: 50%; border: 0; background: #EF4444; color: #fff; font-size: 22px; cursor: pointer; }
+
+    .modal { position: absolute; inset: 0; background: rgba(15,23,42,.45); display: none; align-items: flex-end; z-index: 50; }
+    .modal.on { display: flex; }
+    .sheet { width: 100%; height: 75%; background: #fff; border-radius: 22px 22px 0 0; padding: 16px; display: flex; flex-direction: column; }
+    .sh-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 700; }
+    .sh-top button { border: 0; background: #F1F5F9; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+    .list { flex: 1; overflow-y: auto; list-style: none; margin-top: 8px; }
+    .list li { display: flex; justify-content: space-between; padding: 10px 8px; border-radius: 10px; cursor: pointer; font-size: 14px; }
+    .list li:hover { background: var(--pl); }
+
+    .toast { position: absolute; bottom: 24px; left: 20px; right: 20px; background: #0F172A; color: #fff; padding: 11px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600; text-align: center; display: none; z-index: 99; box-shadow: 0 10px 25px rgba(0,0,0,.25); }
+    .toast.on { display: block; animation: fade .2s; }
+  </style>
+</head>
+<body>
+
+<div class="app" id="appRoot">
+  <div class="top" id="topBar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button type="button" class="me-btn" id="meBtn" title="Profile"></button>
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+        <span>Omi Call</span>
+      </div>
+    </div>
+    <button type="button" class="lang-btn" id="openLang"><span id="langName">English</span> ⌄</button>
+    <button type="button" class="icon-btn" id="searchToggle" style="display:none;border:0;background:#F1F5F9">🔍</button>
+  </div>
+
+  <!-- Screen 1: Phone Input -->
+  <div class="scr pad on" id="s1">
+    <div class="hero-ic">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M21 15.5c0-2.5-4.5-4.5-9-4.5s-9 2-9 4.5V18c0 .6.4 1 1 1h16c.6 0 1-.4 1-1v-2.5zM12 13c1.9 0 3.5 1.1 3.5 2.5S13.9 18 12 18s-3.5-1.1-3.5-2.5S10.1 13 12 13zm-8.5-3.2c1.8-1.4 5-2.3 8.5-2.3s6.7.9 8.5 2.3c.5.4 1.2.3 1.6-.2l.7-1c.4-.6.2-1.4-.4-1.8C19.8 5.3 16 4.5 12 4.5S4.2 5.3 1.6 6.8c-.6.4-.8 1.2-.4 1.8l.7 1c.4.5 1.1.6 1.6.2z"/></svg>
+    </div>
+    <h1 class="h-title" data-k="1"></h1>
+    <p class="h-desc" data-k="2"></p>
+    <p class="h-terms" data-k="3"></p>
+    <label class="sync"><input type="checkbox" id="syncCb" /><span data-k="4"></span></label>
+    <button type="button" class="c-row" id="openCountry"><span id="cName">Saudi Arabia</span><span style="color:#64748B;font-size:14px">⌄</span></button>
+    <div class="p-row">
+      <span class="p-code" id="cCode">+966</span>
+      <input type="tel" class="p-inp" id="phone" maxlength="15" />
+      <button type="button" class="fab" id="contBtn" aria-label="Verify">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+    </div>
+    <div class="err" id="pErr"></div>
+    <div style="text-align:center">
+      <button type="button" class="demo-skip" id="demoSkipBtn">⚡ Demo Mode: সরাসরি অ্যাপে ঢুকুন</button>
+    </div>
+  </div>
+
+  <!-- Screen 2: OTP -->
+  <div class="scr pad" id="s2">
+    <button type="button" class="icon-btn" id="backBtn" style="margin-bottom:20px">←</button>
+    <h1 class="h-title" data-k="6" style="margin-bottom:8px"></h1>
+    <p class="h-desc" data-k="7" style="margin-bottom:12px"></p>
+    <div style="text-align:center"><div class="pill"><span id="showNum"></span> <a id="editBtn" data-k="8"></a></div></div>
+    <div class="otps">
+      <input class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <input class="otp" inputmode="numeric" maxlength="1"><input class="otp" inputmode="numeric" maxlength="1">
+      <input class="otp" inputmode="numeric" maxlength="1"><input class="otp" inputmode="numeric" maxlength="1">
+      <input class="otp" inputmode="numeric" maxlength="1">
+    </div>
+    <div class="err" id="oErr"></div>
+    <div class="resend"><button type="button" id="resendBtn" disabled></button></div>
+    <button type="button" class="btn dim" id="verifyBtn" data-k="9"></button>
+  </div>
+
+  <!-- Screen Prof: Profile Info -->
+  <div class="scr pad" id="sProf">
+    <button type="button" class="icon-btn" id="profBack" style="margin-bottom:14px">←</button>
+    <h1 class="h-title" data-k="19" style="margin-bottom:8px"></h1>
+    <p class="h-desc" data-k="20" style="margin-bottom:18px"></p>
+    <input type="file" id="profInp" accept="image/*" hidden />
+    <div class="prof-wrap" id="profPick">
+      <div class="prof-pic" id="profPic">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="#93C5FD"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      </div>
+      <div class="prof-cam">📷</div>
+    </div>
+    <div class="p-row" style="margin-top:8px">
+      <input type="text" class="p-inp" id="nameInp" maxlength="30" style="text-align:center" />
+      <button type="button" class="fab" id="saveProfBtn" aria-label="Done">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+    </div>
+    <div class="err" id="nErr"></div>
+  </div>
+
+  <!-- Screen 3: Home (Chats & Contacts) -->
+  <div class="scr" id="s3">
+    <div class="search-wrap" id="searchWrap"><input class="search" id="appSearch" /></div>
+    <input type="file" id="storyInp" accept="image/*" hidden />
+    <div class="stories" id="storiesRow"></div>
+    <div class="scroll-area" id="tabChat"></div>
+    <div class="scroll-area" id="tabContacts" style="display:none"></div>
+    <div class="ad-ban" id="adBanner">
+      <span><span class="ad-tag">AD</span> <span data-k="47"></span></span>
+      <b style="color:#D97706">৳149 ›</b>
+    </div>
+    <div class="bnav">
+      <button type="button" class="nav-item on" id="navChat"><span style="font-size:19px">💬</span><span data-k="13"></span></button>
+      <button type="button" class="nav-item" id="navContacts"><span style="font-size:19px">👥</span><span data-k="14"></span></button>
+    </div>
+  </div>
+
+  <!-- Screen 4: Chat -->
+  <div class="scr" id="s4">
+    <div class="chat-top">
+      <button type="button" class="icon-btn" id="chatBack">←</button>
+      <div class="av" id="chatAv" style="width:36px;height:36px;font-size:14px;border:0;background:var(--p)"></div>
+      <div class="info"><b id="chatName"></b><small id="chatStatus"></small></div>
+      <div class="acts">
+        <button type="button" class="act-btn" id="chatAudio">📞</button>
+        <button type="button" class="act-btn" id="chatVideo">📹</button>
+      </div>
+    </div>
+    <div class="priv-bar" id="chatPrivBar"></div>
+    <div class="msgs" id="msgBox"></div>
+    <div class="chat-inp">
+      <input type="file" id="imgInp" accept="image/*" hidden />
+      <button type="button" class="c-tool" id="photoBtn">📷</button>
+      <button type="button" class="c-tool" id="voiceBtn">🎤</button>
+      <input class="m-inp" id="msgInp" />
+      <div class="rec-bar" id="recBar">
+        <span id="recTime">🔴 0:00</span>
+        <button type="button" id="cancelRec" style="border:0;background:none;color:#DC2626;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <button type="button" class="send-btn" id="sendMsg">➤</button>
+    </div>
+  </div>
+
+  <!-- Screen Menu -->
+  <div class="scr" id="sMenu">
+    <div class="sub-head"><button type="button" class="icon-btn" id="menuBack">←</button><span data-k="23"></span></div>
+    <div class="scroll-area" style="padding:16px">
+      <div class="m-card" id="goEditProf" style="cursor:pointer">
+        <div class="m-av" id="menuAv"></div>
+        <div class="info">
+          <div style="display:flex;align-items:center"><b id="menuName"></b><span class="prem-tag" id="menuPremTag">PRO</span></div>
+          <small id="menuPhone"></small>
+        </div>
+        <span style="color:var(--p);font-size:13px;font-weight:600" data-k="8"></span>
+      </div>
+      <div class="menu-row" id="goPrem">
+        <div class="menu-l"><div class="m-ic gold">👑</div><div class="m-txt"><b data-k="24"></b><small data-k="25"></small></div></div>
+        <span style="color:#94A3B8">›</span>
+      </div>
+      <div class="menu-row" id="goPriv">
+        <div class="menu-l"><div class="m-ic">🔒</div><div class="m-txt"><b data-k="26"></b><small data-k="27"></small></div></div>
+        <span style="color:#94A3B8">›</span>
+      </div>
+      <div class="menu-row" id="goSet">
+        <div class="menu-l"><div class="m-ic">⚙️</div><div class="m-txt"><b data-k="28"></b><small data-k="29"></small></div></div>
+        <span style="color:#94A3B8">›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen Premium -->
+  <div class="scr" id="sPrem">
+    <div class="sub-head"><button type="button" class="icon-btn" id="premBack">←</button><span data-k="24"></span></div>
+    <div class="pad" style="padding-top:14px">
+      <div class="prem-box">
+        <div style="font-size:32px">👑</div>
+        <h2>Omi Call Premium</h2>
+        <p style="font-size:12.5px;color:#94A3B8">No Ads • HD Video • VIP Privacy</p>
+        <ul class="prem-list">
+          <li>✓ 100% Ad-Free Experience</li>
+          <li>✓ HD Video & Crystal Voice Call</li>
+          <li>✓ Anti-Screenshot & Video Protection</li>
+        </ul>
+      </div>
+      <div id="premBuyArea">
+        <div class="plans">
+          <div class="plan" onclick="pickPlan(149,'1 Month',this)"><small>Monthly</small><b>৳ 149</b><small>/mo</small></div>
+          <div class="plan on" onclick="pickPlan(799,'1 Year',this)"><span class="tag">SAVE 55%</span><small>Yearly</small><b>৳ 799</b><small>/yr</small></div>
+          <div class="plan" onclick="pickPlan(1999,'Lifetime',this)"><small>Lifetime</small><b>৳ 1,999</b><small>Once</small></div>
+        </div>
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--m)" data-k="49"></div>
+        <div class="pays">
+          <div class="pay on" onclick="pickPay('bKash',this)">bKash</div>
+          <div class="pay" onclick="pickPay('Nagad',this)">Nagad</div>
+          <div class="pay" onclick="pickPay('Rocket',this)">Rocket</div>
+          <div class="pay" onclick="pickPay('Card',this)">💳 Card</div>
+        </div>
+        <input type="tel" class="search" id="payAcc" placeholder="bKash Account Number (e.g. 017...)" style="height:44px;border-radius:12px" />
+        <div class="err" id="payErr" style="margin-top:6px"></div>
+        <button type="button" class="btn prem-btn" id="payBtn" style="margin-top:4px">Pay ৳ 799 & Remove Ads</button>
+      </div>
+      <div class="receipt" id="premReceipt">
+        <div style="font-size:36px;margin-bottom:6px">✅</div>
+        <h3 style="color:#16A34A;margin-bottom:6px">Premium Active (No Ads)</h3>
+        <p id="recDetails" style="font-size:13px;color:#334155;line-height:1.6"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen Privacy -->
+  <div class="scr" id="sPriv">
+    <div class="sub-head"><button type="button" class="icon-btn" id="privBack">←</button><span data-k="26"></span></div>
+    <div class="scroll-area" style="padding:10px 14px">
+      <div class="menu-row">
+        <div class="menu-l"><div class="m-ic red">📸</div><div class="m-txt"><b data-k="30"></b><small data-k="31"></small></div></div>
+        <label class="sw"><input type="checkbox" id="swSS" checked><span class="sl"></span></label>
+      </div>
+      <div class="menu-row">
+        <div class="menu-l"><div class="m-ic red">🚫</div><div class="m-txt"><b data-k="32"></b><small data-k="33"></small></div></div>
+        <label class="sw"><input type="checkbox" id="swVid"><span class="sl"></span></label>
+      </div>
+      <div class="menu-row">
+        <div class="menu-l"><div class="m-ic">👁️</div><div class="m-txt"><b data-k="34"></b><small data-k="35"></small></div></div>
+        <label class="sw"><input type="checkbox" id="swOnline"><span class="sl"></span></label>
+      </div>
+      <div class="menu-row">
+        <div class="menu-l"><div class="m-ic">✓✓</div><div class="m-txt"><b data-k="36"></b><small data-k="37"></small></div></div>
+        <label class="sw"><input type="checkbox" id="swRead" checked><span class="sl"></span></label>
+      </div>
+      <div class="menu-row">
+        <div class="menu-l"><div class="m-ic">📞</div><div class="m-txt"><b data-k="38"></b><small data-k="39"></small></div></div>
+        <select class="sel-pill" id="callWho">
+          <option value="all" data-k="50"></option>
+          <option value="contacts" data-k="51"></option>
+          <option value="none" data-k="52"></option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen Settings -->
+  <div class="scr" id="sSet">
+    <div class="sub-head"><button type="button" class="icon-btn" id="setBack">←</button><span data-k="28"></span></div>
+    <div class="scroll-area" style="padding:10px 14px">
+      <div class="menu-row" id="setLangRow">
+        <div class="menu-l"><div class="m-ic">🌐</div><div class="m-txt"><b data-k="40"></b><small id="setLangVal">English</small></div></div>
+        <span style="color:#94A3B8">›</span>
+      </div>
+      <div class="menu-row">
+        <div class="menu-l"><div class="m-ic">🔔</div><div class="m-txt"><b data-k="41"></b><small data-k="42"></small></div></div>
+        <label class="sw"><input type="checkbox" id="swSound" checked><span class="sl"></span></label>
+      </div>
+      <div class="menu-row">
+        <div class="menu-l"><div class="m-ic">🖼️</div><div class="m-txt"><b data-k="43"></b><small data-k="44"></small></div></div>
+        <label class="sw"><input type="checkbox" id="swAuto"><span class="sl"></span></label>
+      </div>
+      <div class="menu-row" id="setLogout">
+        <div class="menu-l"><div class="m-ic red">⎋</div><div class="m-txt"><b style="color:#DC2626" data-k="45"></b><small data-k="46"></small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Overlay -->
+  <div class="story-ui" id="storyUI">
+    <div class="st-prog"><div id="stProg"></div></div>
+    <div class="st-head">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="av" id="stAv" style="width:34px;height:34px;border:0;background:var(--p);font-size:14px"></div>
+        <b id="stName"></b>
+      </div>
+      <button type="button" id="stClose" style="border:0;background:none;color:#fff;font-size:24px;cursor:pointer">×</button>
+    </div>
+    <div class="st-body" id="stBody"></div>
+  </div>
+
+  <!-- Call Overlay -->
+  <div class="call-ui" id="callUI">
+    <div class="call-top">
+      <div class="call-badge" id="callType"></div>
+      <div class="call-av" id="callAv"></div>
+      <h2 id="callName"></h2>
+      <p id="callTimer" style="opacity:.85;margin-top:4px;font-size:14px"></p>
+    </div>
+    <div class="vid-box" id="vidBox">
+      <span style="opacity:.7;font-size:13px">📹 Video Connected</span>
+      <div class="pip" id="pipBox">You</div>
+    </div>
+    <div class="call-ctrls">
+      <button type="button" class="c-ctrl" id="btnMic" title="Mute">🎤</button>
+      <button type="button" class="c-ctrl" id="btnCam" title="Camera">📹</button>
+      <button type="button" class="c-ctrl" id="btnSpk" title="Speaker">🔊</button>
+      <button type="button" class="c-end" id="btnEnd" title="End Call">✕</button>
+    </div>
+  </div>
+
+  <!-- Picker Modal -->
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <div class="sh-top"><span id="shTitle"></span><button type="button" id="closeModal">×</button></div>
+      <input class="search" id="searchInp" />
+      <ul class="list" id="list"></ul>
+    </div>
+  </div>
+
+  <div id="recaptcha-container"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, updateProfile, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+  // ✅ আসল Firebase Phone Auth চালু (টেস্ট মোড দরকার হলে true করুন)
+  const DEMO_MODE = false;
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDPLBetRg5C0fVp_sZPZsvl4oRM1JAxKho",
+    authDomain: "omi-call-46a70.firebaseapp.com",
+    projectId: "omi-call-46a70",
+    storageBucket: "omi-call-46a70.firebasestorage.app",
+    messagingSenderId: "294013285461",
+    appId: "1:294013285461:web:1799f33b491e431d5fd0dc"
+  };
+
+  const fbApp = initializeApp(firebaseConfig);
+  const auth = getAuth(fbApp);
+  let confirmationResult = null, recaptchaVerifier = null;
+
+  const C = "AF:93,AL:355,DZ:213,AD:376,AO:244,AG:1268,AR:54,AM:374,AU:61,AT:43,AZ:994,BS:1242,BH:973,BD:880,BB:1246,BY:375,BE:32,BZ:501,BJ:229,BT:975,BO:591,BA:387,BW:267,BR:55,BN:673,BG:359,BF:226,BI:257,KH:855,CM:237,CA:1,CV:238,CF:236,TD:235,CL:56,CN:86,CO:57,KM:269,CG:242,CD:243,CR:506,HR:385,CU:53,CY:357,CZ:420,DK:45,DJ:253,DM:1767,DO:1809,EC:593,EG:20,SV:503,GQ:240,ER:291,EE:372,SZ:268,ET:251,FJ:679,FI:358,FR:33,GA:241,GM:220,GE:995,DE:49,GH:233,GR:30,GD:1473,GT:502,GN:224,GW:245,GY:592,HT:509,HN:504,HK:852,HU:36,IS:354,IN:91,ID:62,IR:98,IQ:964,IE:353,IL:972,IT:39,CI:225,JM:1876,JP:81,JO:962,KZ:7,KE:254,KI:686,KW:965,KG:996,LA:856,LV:371,LB:961,LS:266,LR:231,LY:218,LI:423,LT:370,LU:352,MO:853,MG:261,MW:265,MY:60,MV:960,ML:223,MT:356,MH:692,MR:222,MU:230,MX:52,FM:691,MD:373,MC:377,MN:976,ME:382,MA:212,MZ:258,MM:95,NA:264,NR:674,NP:977,NL:31,NZ:64,NI:505,NE:227,NG:234,KP:850,MK:389,NO:47,OM:968,PK:92,PW:680,PS:970,PA:507,PG:675,PY:595,PE:51,PH:63,PL:48,PT:351,QA:974,RO:40,RU:7,RW:250,KN:1869,LC:1758,VC:1784,WS:685,SM:378,ST:239,SA:966,SN:221,RS:381,SC:248,SL:232,SG:65,SK:421,SI:386,SB:677,SO:252,ZA:27,KR:82,SS:211,ES:34,LK:94,SD:249,SR:597,SE:46,CH:41,SY:963,TW:886,TJ:992,TZ:255,TH:66,TL:670,TG:228,TO:676,TT:1868,TN:216,TR:90,TM:993,TV:688,UG:256,UA:380,AE:971,GB:44,US:1,UY:598,UZ:998,VU:678,VA:379,VE:58,VN:84,YE:967,ZM:260,ZW:263"
+    .split(',').map(x => { const [iso, code] = x.split(':'); return { iso, code: '+' + code }; });
+
+  const L = {
+    en: ["English","Enter Your Phone","Your number and address book are used to connect you with your friends.","By tapping Verify you agree to Omi Call's Terms of Service and Privacy Policy.","Sync Contacts","Phone number","Verify Phone","6-digit code sent to:","Edit","Verify","Resend Code","Search...","Enter 6-digit OTP","Chats","Contacts","Type a message...","📞 Audio Call","📹 Video Call","Ringing...","Profile Info","Add your name and profile photo","Enter your name","Story","Profile","Omi Call Premium","Paid Plan • Remove All Ads","Privacy Settings","Screenshot, Video Block & Online","Settings","Language, Sound & Account","Block Screenshot","Screenshot & Screen Record Blocked","Video Not Allow","Block Video Call & Video Saving","Hide Online Status","Others cannot see when you are online","Read Receipts","Show blue ticks when seen","Who Can Call Me","Incoming audio & video","Language","Ringtone & Vibration","Sound for incoming calls","Auto-Save Photos","Save received chat photos","Log Out","Sign out from this device","Remove Ads — Get Omi Call Premium","Online","Payment Method","Everyone","Contacts","Nobody"],
+    bn: ["বাংলা","আপনার ফোন নম্বর দিন","আপনার নম্বর ও কন্টাক্ট বুক বন্ধুদের সাথে যুক্ত করতে ব্যবহৃত হয়।","ভেরিফাই বাটনে ট্যাপ করে আপনি Omi Call-এর শর্তাবলী ও গোপনীয়তা নীতিতে সম্মত হচ্ছেন।","কন্টাক্ট সিঙ্ক করুন","ফোন নম্বর","OTP যাচাই করুন","৬ ডিজিটের কোড পাঠানো হয়েছে:","পরিবর্তন","Verify","আবার পাঠান","খুঁজুন...","সঠিক ৬ ডিজিটের কোড দিন","চ্যাট","কন্টাক্ট","মেসেজ লিখুন...","📞 অডিও কল","📹 ভিডিও কল","কল যাচ্ছে...","প্রোফাইল তথ্য","আপনার নাম এবং প্রোফাইল ফটো দিন","আপনার নাম লিখুন","স্টোরি","প্রোফাইল","Omi Call প্রিমিয়াম","টাকা দিয়ে কিনুন • বিজ্ঞাপন বন্ধ করুন","প্রাইভেসি সেটিংস","স্ক্রিনশট, ভিডিও ব্লক ও অনলাইন","সেটিংস","ভাষা, সাউন্ড ও অ্যাকাউন্ট","স্ক্রিনশট ব্লক (Block Screenshot)","চ্যাট ও কলে স্ক্রিনশট নেওয়া যাবে না","ভিডিও নট এলাও (Video Not Allow)","ভিডিও কল ও ভিডিও সেভ বন্ধ রাখুন","অনলাইন স্ট্যাটাস লুকান","আপনি অনলাইনে আছেন কিনা কেউ দেখবে না","রিড রিসিপ্ট (✓✓)","মেসেজ দেখলে নীল টিক দেখাবে","কে কল করতে পারবে","ইনকামিং অডিও ও ভিডিও কল","ভাষা (Language)","রিংটোন ও ভাইব্রেশন","ইনকামিং কলের সাউন্ড","অটো-সেভ ফটো","প্রাপ্ত ছবি সংরক্ষণ করুন","লগ আউট","এই ডিভাইস থেকে সাইন আউট করুন","বিজ্ঞাপন বন্ধ করুন — Omi Call প্রিমিয়াম নিন","অনলাইন","পেমেন্ট মাধ্যম","সবাই","শুধু কন্টাক্ট","কেউ না"],
+    ar: ["العربية","أدخل رقم هاتفك","يُستخدم رقمك ودليل العناوين للتواصل مع أصدقائك.","بالنقر على تحقق، فإنك توافق على شروط الخدمة وسياسة الخصوصية لـ Omi Call.","مزامنة جهات الاتصال","رقم الهاتف","التحقق من الهاتف","تم إرسال رمز من 6 أرقام إلى:","تعديل","تحقق","إعادة الإرسال","بحث...","أدخل 6 أرقام","الدردشة","جهات الاتصال","اكتب رسالة...","📞 مكالمة صوتية","📹 مكالمة فيديو","جاري الاتصال...","معلومات الملف الشخصي","أضف اسمك وصورة ملفك الشخصي","أدخل اسمك","القصة","الملف الشخصي","Omi Call بريميوم","اشترِ الآن • بدون إعلانات","إعدادات الخصوصية","حظر لقطة الشاشة والفيديو","الإعدادات","اللغة والصوت والحساب","حظر لقطة الشاشة","منع لقطات الشاشة والتسجيل","منع الفيديو","تعطيل مكالمات وحفظ الفيديو","إخفاء حالة الاتصال","لن يرى الآخرون اتصالك","إيصالات القراءة","إظهار علامة الصح الزرقاء","من يمكنه الاتصال بي","المكالمات الصوتية والمرئية","اللغة","نغمة الرنين والاهتزاز","صوت المكالمات الواردة","حفظ الصور تلقائيًا","حفظ الصور المستلمة","تسجيل الخروج","تسجيل الخروج من هذا الجهاز","إزالة الإعلانات — احصل على بريميوم","متصل","طريقة الدفع","الجميع","جهات الاتصال","لا أحد"],
+    hi: ["हिन्दी","अपना फ़ोन दर्ज करें","आपका नंबर और एड्रेस बुक दोस्तों से जुड़ने के लिए उपयोग होते हैं।","Verify पर टैप करके आप Omi Call की शर्तों और गोपनीयता नीति से सहमत होते हैं।","संपर्क सिंक करें","फ़ोन नंबर","OTP सत्यापित करें","6-अंकीय कोड भेजा गया:","बदलें","सत्यापित करें","पुनः भेजें","खोजें...","6-अंकीय कोड दर्ज करें","चैट","संपर्क","संदेश लिखें...","📞 ऑडियो कॉल","📹 वीडियो कॉल","कॉल जा रही है...","प्रोफ़ाइल जानकारी","अपना नाम और प्रोफ़ाइल फ़ोटो जोड़ें","अपना नाम दर्ज करें","स्टोरी","प्रोफ़ाइल","Omi Call प्रीमियम","पेड प्लान • विज्ञापन हटाएं","प्राइवेसी सेटिंग्स","स्क्रीनशॉट और वीडियो ब्लॉक","सेटिंग्स","भाषा, साउंड और अकाउंट","स्क्रीनशॉट ब्लॉक करें","चैट और कॉल में स्क्रीनशॉट बंद","वीडियो नॉट अलाउ","वीडियो कॉल और सेविंग ब्लॉक करें","ऑनलाइन स्टेटस छुपाएं","दूसरों को ऑनलाइन नहीं दिखेगा","रीड रिसीट्स","देखने पर नीले टिक दिखाएं","मुझे कौन कॉल कर सकता है","इनकमिंग ऑडियो और वीडियो","भाषा","रिंगटोन और वाइब्रेशन","इनकमिंग कॉल के लिए ध्वनि","ऑटो-सेव फ़ोटो","प्राप्त चैट फ़ोटो सहेजें","लॉग आउट","इस डिवाइस से साइन आउट करें","विज्ञापन हटाएं — Omi Call प्रीमियम पाएं","ऑनलाइन","भुगतान विधि","हर कोई","संपर्क","कोई नहीं"],
+    ur: ["اردو","اپنا فون نمبر درج کریں","آپ کا نمبر اور ایڈریس بک دوستوں سے جڑنے کے لیے استعمال ہوتے ہیں۔","Verify پر ٹیپ کر کے آپ Omi Call کی شرائط سے اتفاق کرتے ہیں۔","رابطے سنک کریں","فون نمبر","OTP تصدیق","6 ہندسوں کا کوڈ بھیجا گیا:","تبدیل کریں","تصدیق کریں","دوبارہ بھیجیں","تلاش کریں...","6 ہندسوں کا کوڈ درج کریں","چیٹ","رابطے","پیغام لکھیں...","📞 آڈیو کال","📹 ویڈیو کال","کال جا رہی ہے...","پروفائل کی معلومات","اپنا نام اور پروفائل فوٹو شامل کریں","اپنا نام درج کریں","اسٹوری","پروفائل","Omi Call پریمیم","ادا شدہ پلان • اشتہارات بند","پرائیویسی سیٹنگز","اسکرین شاٹ اور ویڈیو بلاک","سیٹنگز","زبان، آواز اور اکاؤنٹ","اسکرین شاٹ بلاک","اسکرین شاٹ اور ریکارڈنگ بند","ویڈیو ناٹ الاؤ","ویڈیو کال اور سیونگ بند رکھیں","آن لائن اسٹیٹس چھپائیں","کوئی آپ کا آن لائن اسٹیٹس نہیں دیکھے گا","پڑھنے کی رسیدیں","دیکھنے پر نیلے نشان دکھائیں","مجھے کون کال کر سکتا ہے","آنے والی آڈیو اور ویڈیو کالز","زبان","رنگ ٹون اور وائبریشن","آنے والی کالز کی آواز","تصاویر خود محفوظ کریں","موصول شدہ تصاویر محفوظ کریں","لاگ آؤٹ","اس ڈیوائس سے سائن آؤٹ کریں","اشتہارات ہٹائیں — پریمیم حاصل کریں","آن لائن","ادائیگی کا طریقہ","ہر کوئی","رابطے","کوئی نہیں"]
+  };
+  const extraLangs = "af,am,az,be,bg,bs,ca,cs,da,de,el,es,et,fa,fi,fr,ga,gu,he,hr,hu,hy,id,is,it,ja,ka,kk,km,kn,ko,ky,lo,lt,lv,mk,ml,mn,mr,ms,my,ne,nl,no,pa,pl,pt,ro,ru,si,sk,sl,sq,sr,sv,sw,ta,te,tg,th,tk,tl,tr,uk,uz,vi,zh,zu".split(',');
+
+  const defaultContacts = [
+    { id: 1, name: "Tariq Al-Mansoor", phone: "+966 50 123 4567", col: "#0084FF", st: 3, last: "Canceled", call: 1, time: "7:59 PM", chk: 0, msgs: [{ f: 0, t: "Assalamu Alaikum, call me back!" }] },
+    { id: 2, name: "ইমন আহমেদ", phone: "+880 1712 345678", col: "#F97316", st: 1, last: "Missed Audio Call", call: 1, time: "3:01 PM", chk: 0, msgs: [{ f: 0, t: "ভাইয়া কোথায় আছেন?" }] },
+    { id: 3, name: "Nadia Karim", phone: "+880 1819 223344", col: "#8B5CF6", st: 2, last: "Canceled", call: 1, time: "Yesterday", chk: 0, msgs: [{ f: 0, t: "Video call me later" }] },
+    { id: 4, name: "Obaidul Islam", phone: "+966 55 889 1122", col: "#0EA5E9", st: 2, last: "ভুলে গেছে", call: 0, time: "Fri", chk: 1, msgs: [{ f: 0, t: "ভুলে গেছে" }, { f: 1, v: "0:04" }] },
+    { id: 5, name: "Naim", phone: "+880 1911 556677", col: "", st: 0, last: "up work এ কাজ দিলে কেমন হবে", call: 0, time: "Tue", chk: 1, msgs: [{ f: 0, t: "up work এ কাজ দিলে কেমন হবে" }] },
+    { id: 6, name: "Mahmud Rubel", phone: "+971 52 987 6543", col: "#10B981", st: 0, last: "আসসালামু আলাইকুম সবাইকে...", call: 0, time: "Nov 29", chk: 1, msgs: [{ f: 0, t: "আসসালামু আলাইকুম সবাইকে" }] }
+  ];
+
+  const STORE_KEY = 'omi_call_state_v2';
+  const loadState = () => {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
+  };
+  const saved = loadState();
+  const contacts = Array.isArray(saved.contacts) && saved.contacts.length ? saved.contacts : structuredClone(defaultContacts);
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+  const flag = iso => iso.replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt()));
+  const norm = s => s.replace(/[০-৯]/g, d => d.charCodeAt(0) - 2534).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/\D/g, '');
+
+  const silSvg = `<svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>`;
+  const phoneSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>`;
+  const missSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7A2 2 0 0 1 22 16.9z"/><polyline points="15 3 15 9 21 9"/><line x1="21" y1="3" x2="15" y2="9"/></svg>`;
+  const pinSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="#CBD5E1"><path d="M16 3l5 5-4 4v4l-2 2-3.5-3.5L6 20H4v-2l5.5-5.5L6 9l2-2h4l4-4z"/></svg>`;
+  const chkSvg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+  let lang = saved.lang || 'en', selIso = saved.selIso || 'SA', mode = 'c', sec = 60, timer, callTimer, callSec = 0, activeChat = null;
+  let recOn = false, recTimer, recSec = 0, mediaRec = null, chunks = [], playAudio = null;
+  let profPhoto = saved.profPhoto || '', userName = saved.userName || '', profSaved = false, myStoryUrl = saved.myStoryUrl || '', stTimer = null;
+  let isPrem = !!saved.isPrem, recDetailsHtml = saved.recDetailsHtml || '', toastTimer;
+  let planPrice = 799, planLabel = '1 Year', payMethod = 'bKash', fullPhone = saved.fullPhone || '';
+  let localCallStream = null, ringInterval = null, audioCtx = null;
+
+  if (DEMO_MODE) $('demoSkipBtn').style.display = 'inline-block';
+
+  const saveState = () => {
+    try {
+      const safeContacts = contacts.map(c => ({
+        ...c,
+        msgs: c.msgs.map(m => ({ ...m, url: undefined }))
+      }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        lang, selIso, profPhoto, userName, myStoryUrl, isPrem, recDetailsHtml, fullPhone,
+        contacts: safeContacts,
+        prefs: {
+          ss: $('swSS').checked, vid: $('swVid').checked, online: $('swOnline').checked,
+          read: $('swRead').checked, callWho: $('callWho').value,
+          sound: $('swSound').checked, auto: $('swAuto').checked
+        }
+      }));
+    } catch {}
+  };
+
+  if (saved.prefs) {
+    $('swSS').checked = saved.prefs.ss ?? true;
+    $('swVid').checked = !!saved.prefs.vid;
+    $('swOnline').checked = !!saved.prefs.online;
+    $('swRead').checked = saved.prefs.read ?? true;
+    $('callWho').value = saved.prefs.callWho || 'all';
+    $('swSound').checked = saved.prefs.sound ?? true;
+    $('swAuto').checked = !!saved.prefs.auto;
+  }
+  if (profPhoto) $('profPic').innerHTML = `<img src="${esc(profPhoto)}" />`;
+  if (userName) { $('nameInp').value = userName; $('saveProfBtn').classList.add('ready'); }
+  if (isPrem) {
+    $('adBanner').style.display = 'none';
+    $('premBuyArea').style.display = 'none';
+    $('premReceipt').classList.add('on');
+    $('recDetails').innerHTML = recDetailsHtml;
+  }
+
+  const toast = msg => {
+    $('toast').textContent = msg; $('toast').classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600);
+  };
+  const getCName = iso => { try { return new Intl.DisplayNames([lang], { type: 'region' }).of(iso); } catch { return iso; } };
+  const msgText = (bn, en) => lang === 'bn' ? bn : en;
+
+  const fileToDataURL = (file, maxW = 512) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, maxW / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const showScr = id => {
+    ['s1','s2','sProf','s3','s4','sMenu','sPrem','sPriv','sSet'].forEach(s => $(s).classList.toggle('on', s === id));
+    $('topBar').style.display = (id === 's1' || id === 's3') ? 'flex' : 'none';
+    $('openLang').style.display = id === 's1' ? 'inline-flex' : 'none';
+    $('meBtn').style.display = id === 's3' ? 'grid' : 'none';
+    $('searchToggle').style.display = id === 's3' ? 'grid' : 'none';
+  };
+
+  const setLang = code => {
+    lang = code;
+    const t = L[code] || L.en;
+    document.documentElement.dir = ['ar', 'ur', 'fa', 'he'].includes(code) ? 'rtl' : 'ltr';
+    let ln = code;
+    try { ln = L[code] ? L[code][0] : new Intl.DisplayNames([code], { type: 'language' }).of(code); } catch {}
+    $('langName').textContent = $('setLangVal').textContent = ln;
+    document.querySelectorAll('[data-k]').forEach(el => { const txt = t[+el.dataset.k] || L.en[+el.dataset.k]; if (txt) el.textContent = txt; });
+    $('phone').placeholder = t[5];
+    $('searchInp').placeholder = $('appSearch').placeholder = t[11];
+    $('msgInp').placeholder = t[15];
+    $('nameInp').placeholder = t[21];
+    $('cName').textContent = getCName(selIso);
+    updateResend();
+    saveState();
+  };
+
+  const applyPrivacy = () => {
+    const ss = $('swSS').checked, vidOff = $('swVid').checked, hideOn = $('swOnline').checked;
+    const t = L[lang] || L.en;
+    $('appRoot').classList.toggle('no-ss', ss);
+    $('chatStatus').textContent = hideOn ? '' : (t[48] || 'Online');
+    $('chatVideo').classList.toggle('blk', vidOff);
+    let bar = [];
+    if (ss) bar.push('🛡️ ' + msgText('স্ক্রিনশট ব্লক করা আছে', 'Screenshot Blocked'));
+    if (vidOff) bar.push('🚫 ' + msgText('ভিডিও বন্ধ', 'Video Not Allowed'));
+    $('chatPrivBar').textContent = bar.join('  •  ');
+    $('chatPrivBar').classList.toggle('on', bar.length > 0);
+    renderAppLists($('appSearch').value);
+    if (activeChat && $('s4').classList.contains('on')) renderMsgs();
+  };
+
+  window.addEventListener('keyup', e => {
+    if ($('swSS').checked && (e.key === 'PrintScreen' || (e.ctrlKey && e.key.toLowerCase() === 'p'))) {
+      $('appRoot').classList.add('blur');
+      toast('🛡️ ' + msgText('প্রাইভেসি দ্বারা স্ক্রিনশট ব্লক করা হয়েছে!', 'Screenshot Blocked by Privacy!'));
+      setTimeout(() => $('appRoot').classList.remove('blur'), 1800);
+    }
+  });
+
+  const renderStories = () => {
+    const t = L[lang] || L.en;
+    const myHtml = `
+      <div class="st-item" onclick="myStoryClick()">
+        <div class="st-ring ${myStoryUrl ? '' : 'my'}">
+          <div class="st-av">${myStoryUrl ? `<img src="${esc(myStoryUrl)}">` : '📷'}</div>
+          <div class="st-plus">+</div>
+        </div>
+        <div class="st-name">${esc(t[22])}</div>
+      </div>`;
+    const friendsHtml = contacts.filter(c => c.st > 0).map(c => `
+      <div class="st-item" onclick="openStory(${c.id})">
+        <div class="st-ring"><div class="st-av" style="background:${esc(c.col)};color:#fff">${esc(c.name[0])}</div><div class="st-cnt">${c.st}</div></div>
+        <div class="st-name">${esc(c.name)}</div>
+      </div>`).join('');
+    $('storiesRow').innerHTML = myHtml + friendsHtml;
+  };
+
+  window.myStoryClick = () => myStoryUrl ? showStoryUI(userName || 'You', myStoryUrl, '') : $('storyInp').click();
+  $('storyInp').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    myStoryUrl = await fileToDataURL(f, 720);
+    e.target.value = ''; renderStories(); saveState();
+  };
+  window.openStory = id => {
+    const c = contacts.find(x => x.id === id);
+    if (!c) return;
+    c.st = 0; renderStories(); saveState();
+    showStoryUI(c.name, '', c.col, c.last);
+  };
+  const showStoryUI = (name, imgUrl, col, text = '') => {
+    $('stName').textContent = name; $('stAv').style.background = col || 'var(--p)';
+    $('stAv').innerHTML = imgUrl ? `<img src="${esc(imgUrl)}">` : esc(name[0] || 'U');
+    $('stBody').innerHTML = imgUrl ? `<img src="${esc(imgUrl)}">` : `<div style="text-align:center;padding:24px"><h2 style="margin-bottom:10px">${esc(name)}</h2><p style="opacity:.8">${esc(text)}</p></div>`;
+    $('stProg').style.transition = 'none'; $('stProg').style.width = '0%';
+    $('storyUI').classList.add('on');
+    requestAnimationFrame(() => { $('stProg').style.transition = 'width 4s linear'; $('stProg').style.width = '100%'; });
+    clearTimeout(stTimer); stTimer = setTimeout(() => $('storyUI').classList.remove('on'), 4000);
+  };
+  $('stClose').onclick = () => { clearTimeout(stTimer); $('storyUI').classList.remove('on'); };
+
+  const renderAppLists = (q = '') => {
+    q = q.toLowerCase();
+    const vidOff = $('swVid').checked, hideOn = $('swOnline').checked;
+    const list = contacts.filter(x => x.name.toLowerCase().includes(q) || x.phone.includes(q));
+    $('tabChat').innerHTML = list.map(c => `
+      <div class="item" onclick="openChat(${c.id})">
+        <div class="av-wrap"><div class="av" style="background:${esc(c.col || '#CBD5E1')}">${c.col ? esc(c.name[0]) : silSvg}</div>${c.chk && !hideOn ? `<div class="av-chk">✓</div>` : ''}</div>
+        <div class="info"><b>${esc(c.name)}</b><small>${c.call ? missSvg : ''}<span>${esc(c.last)}</span></small></div>
+        <div class="right-col">
+          <div class="time-row"><span>${esc(c.time)}</span>${pinSvg}</div>
+          <button type="button" class="call-ico" onclick="event.stopPropagation();startCall(${c.id},0)">${phoneSvg}</button>
+        </div>
+      </div>`).join('');
+    $('tabContacts').innerHTML = list.map(c => `
+      <div class="item">
+        <div class="av-wrap"><div class="av" style="background:${esc(c.col || '#CBD5E1')}">${c.col ? esc(c.name[0]) : silSvg}</div>${c.chk && !hideOn ? `<div class="av-chk">✓</div>` : ''}</div>
+        <div class="info"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></div>
+        <div class="acts">
+          <button type="button" class="act-btn" onclick="startCall(${c.id},0)">📞</button>
+          <button type="button" class="act-btn ${vidOff ? 'blk' : ''}" onclick="startCall(${c.id},1)">${vidOff ? '🚫' : '📹'}</button>
+        </div>
+      </div>`).join('');
+  };
+
+  $('searchToggle').onclick = () => {
+    $('searchWrap').classList.toggle('on');
+    if ($('searchWrap').classList.contains('on')) $('appSearch').focus();
+    else { $('appSearch').value = ''; renderAppLists(); }
+  };
+
+  window.openChat = id => {
+    activeChat = contacts.find(c => c.id === id);
+    if (!activeChat) return;
+    $('chatAv').textContent = activeChat.name[0]; $('chatAv').style.background = activeChat.col || '#0084FF';
+    $('chatName').textContent = activeChat.name;
+    stopRec(false); renderMsgs(); applyPrivacy(); showScr('s4');
+  };
+
+  const renderMsgs = () => {
+    const showTick = $('swRead').checked;
+    $('msgBox').innerHTML = activeChat.msgs.map((m, idx) => {
+      const tick = m.f ? `<span class="msg-tick">${showTick ? '✓✓' : '✓'}</span>` : '';
+      if (m.img) return `<div class="msg ${m.f ? 'out' : 'in'}" style="padding:5px"><img src="${esc(m.img)}" />${tick}</div>`;
+      if (m.v) return `<div class="msg ${m.f ? 'out' : 'in'}"><div class="v-msg"><button type="button" class="v-play" onclick="playV(${idx},this)">▶</button><div class="v-bar"></div><span>🎤 ${esc(m.v)}</span>${tick}</div></div>`;
+      return `<div class="msg ${m.f ? 'out' : 'in'}">${esc(m.t)}${tick}</div>`;
+    }).join('');
+    $('msgBox').scrollTop = $('msgBox').scrollHeight;
+  };
+
+  window.playV = (idx, btn) => {
+    const m = activeChat.msgs[idx];
+    if (playAudio) { playAudio.pause(); playAudio = null; }
+    if (btn.textContent === '⏸') { btn.textContent = '▶'; return; }
+    document.querySelectorAll('.v-play').forEach(b => b.textContent = '▶');
+    btn.textContent = '⏸';
+    if (m.url) { playAudio = new Audio(m.url); playAudio.play(); playAudio.onended = () => btn.textContent = '▶'; }
+    else setTimeout(() => btn.textContent = '▶', 2500);
+  };
+
+  $('photoBtn').onclick = () => $('imgInp').click();
+  $('imgInp').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const dataUrl = await fileToDataURL(file, 600);
+    activeChat.msgs.push({ f: 1, img: dataUrl });
+    activeChat.last = '📷 Photo'; activeChat.call = 0; activeChat.time = 'Now';
+    e.target.value = ''; renderMsgs(); renderAppLists(); saveState();
+  };
+
+  const fmtS = s => `0:${String(s).padStart(2, '0')}`;
+  const setRecUI = on => {
+    recOn = on;
+    $('photoBtn').style.display = $('voiceBtn').style.display = $('msgInp').style.display = on ? 'none' : '';
+    $('recBar').classList.toggle('on', on);
+  };
+  const stopRec = send => {
+    clearInterval(recTimer);
+    if (!recOn) return;
+    const dur = fmtS(Math.max(1, recSec));
+    if (mediaRec && mediaRec.state !== 'inactive') {
+      mediaRec.onstop = () => {
+        if (send) {
+          const url = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
+          activeChat.msgs.push({ f: 1, v: dur, url }); activeChat.last = `🎤 Voice (${dur})`; activeChat.call = 0; activeChat.time = 'Now';
+          renderMsgs(); renderAppLists(); saveState();
+        }
+        mediaRec.stream.getTracks().forEach(t => t.stop()); mediaRec = null;
+      };
+      mediaRec.stop();
+    } else if (send) {
+      activeChat.msgs.push({ f: 1, v: dur }); activeChat.last = `🎤 Voice (${dur})`; activeChat.call = 0; activeChat.time = 'Now';
+      renderMsgs(); renderAppLists(); saveState();
+    }
+    setRecUI(false);
+  };
+
+  $('voiceBtn').onclick = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recSec = 0; $('recTime').textContent = '🔴 0:00'; setRecUI(true);
+      recTimer = setInterval(() => { recSec++; $('recTime').textContent = '🔴 ' + fmtS(recSec); }, 1000);
+      chunks = []; mediaRec = new MediaRecorder(stream);
+      mediaRec.ondataavailable = e => chunks.push(e.data);
+      mediaRec.start();
+    } catch {
+      toast('🎤 ' + msgText('মাইক্রোফোন পারমিশন দিন!', 'Microphone permission required!'));
+    }
+  };
+  $('cancelRec').onclick = () => stopRec(false);
+
+  $('sendMsg').onclick = () => {
+    if (recOn) { stopRec(true); return; }
+    const txt = $('msgInp').value.trim(); if (!txt) return;
+    activeChat.msgs.push({ f: 1, t: txt }); activeChat.last = txt; activeChat.call = 0; activeChat.time = 'Now';
+    $('msgInp').value = ''; renderMsgs(); renderAppLists(); saveState();
+  };
+  $('msgInp').onkeydown = e => { if (e.key === 'Enter') $('sendMsg').click(); };
+  $('chatBack').onclick = () => { stopRec(false); showScr('s3'); };
+  $('chatAudio').onclick = () => startCall(activeChat.id, 0);
+  $('chatVideo').onclick = () => startCall(activeChat.id, 1);
+
+  $('navChat').onclick = () => {
+    $('navChat').classList.add('on'); $('navContacts').classList.remove('on');
+    $('tabChat').style.display = 'block'; $('tabContacts').style.display = 'none';
+    $('storiesRow').style.display = 'flex';
+  };
+  $('navContacts').onclick = () => {
+    $('navContacts').classList.add('on'); $('navChat').classList.remove('on');
+    $('tabContacts').style.display = 'block'; $('tabChat').style.display = 'none';
+    $('storiesRow').style.display = 'none';
+  };
+  $('appSearch').oninput = e => renderAppLists(e.target.value);
+
+  const playRingTone = () => {
+    if (!$('swSound').checked) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.45);
+    } catch {}
+  };
+
+  const stopCallMedia = () => {
+    clearInterval(callTimer);
+    clearInterval(ringInterval);
+    if (localCallStream) {
+      localCallStream.getTracks().forEach(t => t.stop());
+      localCallStream = null;
+    }
+    $('btnMic').classList.remove('off');
+    $('btnCam').classList.remove('off');
+    $('btnSpk').classList.remove('off');
+  };
+
+  window.startCall = async (id, isVid) => {
+    if (isVid && $('swVid').checked) { toast('🚫 ' + msgText('ভিডিও কল প্রাইভেসি দ্বারা বন্ধ!', 'Video Not Allowed (Privacy ON)')); return; }
+    if ($('callWho').value === 'none') { toast('📵 ' + msgText('প্রাইভেসি সেটিংসে কল বন্ধ আছে', 'Calls Blocked by Privacy')); return; }
+    stopCallMedia();
+    const c = contacts.find(x => x.id === id), t = L[lang] || L.en;
+    $('callType').textContent = (isVid ? t[17] : t[16]) + ($('swSS').checked ? ' • 🛡️' : '');
+    $('callAv').textContent = c.name[0]; $('callName').textContent = c.name;
+    $('vidBox').classList.toggle('on', !!isVid);
+    $('callAv').style.display = isVid ? 'none' : 'grid';
+    $('pipBox').innerHTML = profPhoto ? `<img src="${esc(profPhoto)}" />` : esc(userName || 'You');
+    $('callTimer').textContent = t[18]; $('callUI').classList.add('on');
+
+    playRingTone();
+    ringInterval = setInterval(() => { if (callSec < 2) playRingTone(); }, 1800);
+
+    try {
+      localCallStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!isVid });
+      if (isVid) {
+        const v = document.createElement('video');
+        v.autoplay = true; v.muted = true; v.playsInline = true;
+        v.srcObject = localCallStream;
+        $('pipBox').innerHTML = '';
+        $('pipBox').appendChild(v);
+      }
+    } catch {}
+
+    callSec = 0;
+    callTimer = setInterval(() => {
+      callSec++;
+      if (callSec >= 2) {
+        clearInterval(ringInterval);
+        $('callTimer').textContent = `${String(Math.floor(callSec / 60)).padStart(2, '0')}:${String(callSec % 60).padStart(2, '0')}`;
+      }
+    }, 1000);
+  };
+
+  $('btnMic').onclick = function() {
+    this.classList.toggle('off');
+    const muted = this.classList.contains('off');
+    if (localCallStream) localCallStream.getAudioTracks().forEach(t => t.enabled = !muted);
+    toast(muted ? '🔇 ' + msgText('মাইক মিউট', 'Mic Muted') : '🎤 ' + msgText('মাইক চালু', 'Mic Active'));
+  };
+  $('btnCam').onclick = function() {
+    this.classList.toggle('off');
+    const camOff = this.classList.contains('off');
+    if (localCallStream) localCallStream.getVideoTracks().forEach(t => t.enabled = !camOff);
+    toast(camOff ? '🚫 ' + msgText('ক্যামেরা বন্ধ', 'Camera Off') : '📹 ' + msgText('ক্যামেরা চালু', 'Camera On'));
+  };
+  $('btnSpk').onclick = function() {
+    this.classList.toggle('off');
+    toast(this.classList.contains('off') ? '🔈 ' + msgText('ইয়ারপিস মোড', 'Earpiece Mode') : '🔊 ' + msgText('স্পিকার চালু', 'Speaker On'));
+  };
+  $('btnEnd').onclick = () => { stopCallMedia(); $('callUI').classList.remove('on'); };
+
+  window.pickPlan = (p, lbl, el) => {
+    planPrice = p; planLabel = lbl;
+    document.querySelectorAll('.plan').forEach(x => x.classList.remove('on')); el.classList.add('on');
+    $('payBtn').textContent = `Pay ৳ ${p.toLocaleString()} & Remove Ads`;
+  };
+  window.pickPay = (m, el) => {
+    payMethod = m;
+    document.querySelectorAll('.pay').forEach(x => x.classList.remove('on')); el.classList.add('on');
+    $('payAcc').placeholder = m === 'Card' ? 'Card Number (16 digits)' : `${m} Account Number (e.g. 017...)`;
+    $('payErr').textContent = '';
+  };
+  $('payBtn').onclick = () => {
+    const acc = norm($('payAcc').value);
+    if (acc.length < 8) { $('payErr').textContent = `Enter valid ${payMethod} number!`; $('payAcc').focus(); return; }
+    $('payErr').textContent = ''; $('payBtn').disabled = true; $('payBtn').textContent = 'Processing Payment...';
+    setTimeout(() => {
+      isPrem = true; $('adBanner').style.display = 'none'; $('premBuyArea').style.display = 'none';
+      $('premReceipt').classList.add('on'); $('menuPremTag').style.display = 'inline-block';
+      const txn = 'OMI-' + Math.floor(100000 + Math.random() * 900000);
+      recDetailsHtml = `Plan: <b>${esc(planLabel)}</b> • Paid: <b>৳ ${esc(planPrice)}</b><br>Method: <b>${esc(payMethod)}</b> • TXN: <b>${esc(txn)}</b>`;
+      $('recDetails').innerHTML = recDetailsHtml;
+      saveState();
+      toast('👑 ' + msgText('পেমেন্ট সফল! সব বিজ্ঞাপন বন্ধ করা হয়েছে।', 'Payment Successful! All Ads Removed.'));
+    }, 900);
+  };
+
+  $('adBanner').onclick = () => showScr('sPrem');
+  $('meBtn').onclick = () => {
+    $('menuName').textContent = userName || 'Omi User';
+    $('menuPhone').textContent = fullPhone || `${$('cCode').textContent} ${$('phone').value}`;
+    $('menuAv').innerHTML = profPhoto ? `<img src="${esc(profPhoto)}" />` : esc((userName[0] || 'U').toUpperCase());
+    $('menuPremTag').style.display = isPrem ? 'inline-block' : 'none';
+    showScr('sMenu');
+  };
+  $('menuBack').onclick = () => showScr('s3');
+  $('goEditProf').onclick = () => showScr('sProf');
+  $('goPrem').onclick = () => showScr('sPrem');
+  $('premBack').onclick = () => showScr(profSaved ? 'sMenu' : 's3');
+  $('goPriv').onclick = () => showScr('sPriv');
+  $('privBack').onclick = () => { applyPrivacy(); showScr('sMenu'); };
+  $('goSet').onclick = () => showScr('sSet');
+  $('setBack').onclick = () => showScr('sMenu');
+  $('setLangRow').onclick = () => openModal('l');
+
+  [$('swSS'), $('swVid'), $('swOnline'), $('swRead'), $('callWho')].forEach(el => {
+    el.onchange = () => { applyPrivacy(); saveState(); toast('✓ ' + msgText('প্রাইভেসি আপডেট হয়েছে', 'Privacy Updated')); };
+  });
+  [$('swSound'), $('swAuto')].forEach(el => {
+    el.onchange = () => { saveState(); toast('✓ ' + msgText('সেটিংস সেভ হয়েছে', 'Settings Saved')); };
+  });
+
+  $('setLogout').onclick = async () => {
+    try { await signOut(auth); } catch {}
+    profSaved = false; confirmationResult = null; $('phone').value = '';
+    $('contBtn').classList.remove('ready');
+    showScr('s1');
+  };
+
+  const openModal = m => {
+    mode = m; $('searchInp').value = '';
+    $('shTitle').textContent = m === 'c' ? (L[lang] || L.en)[5] : (L[lang] || L.en)[40];
+    renderList(); $('modal').classList.add('on');
+  };
+  const renderList = (q = '') => {
+    q = q.toLowerCase();
+    const items = mode === 'c'
+      ? C.map(x => ({ ...x, n: getCName(x.iso) })).filter(x => x.n.toLowerCase().includes(q) || x.code.includes(q))
+      : [...Object.keys(L), ...extraLangs].map(k => {
+          let n = L[k] ? L[k][0] : k;
+          try { if (!L[k]) n = new Intl.DisplayNames([k], { type: 'language' }).of(k); } catch {}
+          return { k, n };
+        }).filter(x => x.n.toLowerCase().includes(q) || x.k.includes(q));
+    $('list').innerHTML = items.map(x => mode === 'c'
+      ? `<li onclick="pickC('${x.iso}','${x.code}')"><span>${flag(x.iso)} ${esc(x.n)}</span><b style="color:var(--p)">${esc(x.code)}</b></li>`
+      : `<li onclick="pickL('${x.k}')"><span>${esc(x.n)}</span><b style="color:var(--p)">${esc(x.k.toUpperCase())}</b></li>`).join('');
+  };
+  window.pickC = (iso, code) => { selIso = iso; $('cName').textContent = getCName(iso); $('cCode').textContent = code; $('modal').classList.remove('on'); saveState(); };
+  window.pickL = k => { setLang(k); $('modal').classList.remove('on'); };
+
+  $('openCountry').onclick = () => openModal('c');
+  $('openLang').onclick = () => openModal('l');
+  $('closeModal').onclick = () => $('modal').classList.remove('on');
+  $('searchInp').oninput = e => renderList(e.target.value);
+
+  $('phone').oninput = e => {
+    e.target.value = norm(e.target.value); $('pErr').textContent = '';
+    $('contBtn').classList.toggle('ready', e.target.value.length >= 6);
+  };
+
+  const startTimer = () => {
+    clearInterval(timer); sec = 60; $('resendBtn').disabled = true; updateResend();
+    timer = setInterval(() => { sec--; updateResend(); if (sec <= 0) { clearInterval(timer); $('resendBtn').disabled = false; } }, 1000);
+  };
+  const updateResend = () => {
+    const txt = (L[lang] || L.en)[10];
+    $('resendBtn').textContent = sec > 0 ? `${txt} (${sec}s)` : txt;
+  };
+
+  const fbErrorText = err => {
+    const c = err?.code || '';
+    if (c === 'auth/invalid-phone-number') return msgText('সঠিক দেশ ও ফোন নম্বর দিন (যেমন: +880 17...)', 'Enter a valid country code & phone number.');
+    if (c === 'auth/too-many-requests') return msgText('অনেকবার চেষ্টা করা হয়েছে! কিছুক্ষণ পর চেষ্টা করুন।', 'Too many requests! Please try again later.');
+    if (c === 'auth/invalid-verification-code') return msgText('ভুল OTP কোড দিয়েছেন!', 'Invalid OTP code!');
+    if (c === 'auth/code-expired') return msgText('OTP-এর মেয়াদ শেষ! Resend চাপুন।', 'OTP expired! Tap Resend.');
+    if (c === 'auth/operation-not-allowed') return msgText('Firebase Authentication → Sign-in method থেকে Phone চালু করুন!', 'Enable Phone in Firebase Authentication → Sign-in method!');
+    if (c === 'auth/billing-not-enabled') return msgText('Firebase-এ Test Phone Number অথবা Blaze Plan চালু করুন!', 'Enable Test Phone Numbers or Blaze Plan in Firebase!');
+    if (c === 'auth/unauthorized-domain') return msgText('এই ওয়েবসাইটটি Firebase Authorized Domains-এ যুক্ত করুন!', 'Add this domain to Firebase Authorized Domains!');
+    return err?.message || msgText('OTP পাঠাতে সমস্যা হয়েছে!', 'Failed to send OTP!');
+  };
+
+  const resetRecaptcha = () => {
+    if (recaptchaVerifier) {
+      try { recaptchaVerifier.clear(); } catch {}
+      recaptchaVerifier = null;
+    }
+    const old = $('recaptcha-container');
+    if (old) {
+      const fresh = document.createElement('div');
+      fresh.id = 'recaptcha-container';
+      old.replaceWith(fresh);
+    }
+  };
+
+  const sendFirebaseOtp = async () => {
+    if (DEMO_MODE) {
+      toast('⚡ Demo Mode: যেকোনো ৬ ডিজিট দিন (যেমন: 123456)');
+      return true;
+    }
+    if (location.protocol === 'file:') {
+      $('pErr').textContent = msgText('ফোনের মেমোরি (file://) থেকে OTP চলবে না! GitHub Pages বা লাইভ সার্ভার থেকে চালান।', 'OTP does not work over file://! Host on GitHub Pages or HTTPS.');
+      return false;
+    }
+    try {
+      resetRecaptcha();
+      recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' });
+      confirmationResult = await signInWithPhoneNumber(auth, fullPhone, recaptchaVerifier);
+      toast('📩 ' + msgText('আপনার নম্বরে OTP পাঠানো হয়েছে!', 'OTP sent to your phone!'));
+      return true;
+    } catch (err) {
+      $('pErr').textContent = $('oErr').textContent = fbErrorText(err);
+      resetRecaptcha();
+      return false;
+    }
+  };
+
+  $('demoSkipBtn').onclick = () => {
+    if (!fullPhone) fullPhone = `${$('cCode').textContent}1700000000`;
+    if (!userName) userName = 'Omi User';
+    profSaved = true;
+    $('nameInp').value = userName;
+    $('saveProfBtn').classList.add('ready');
+    saveState();
+    enterHome();
+    toast('⚡ Demo Mode-এ প্রবেশ করেছেন!');
+  };
+
+  $('contBtn').onclick = async () => {
+    let raw = $('phone').value.replace(/^0+/, '');
+    if (raw.length < 6) { $('pErr').textContent = (L[lang] || L.en)[5] + '!'; $('phone').focus(); return; }
+    fullPhone = $('cCode').textContent.replace('-', '') + raw;
+    $('pErr').textContent = '';
+    $('contBtn').disabled = true; $('contBtn').innerHTML = `<div class="spin"></div>`;
+
+    const ok = await sendFirebaseOtp();
+    $('contBtn').disabled = false; $('contBtn').innerHTML = chkSvg;
+    if (!ok) return;
+
+    $('showNum').textContent = fullPhone;
+    otps.forEach(i => i.value = ''); $('oErr').textContent = ''; $('verifyBtn').classList.add('dim');
+    showScr('s2'); otps[0].focus(); startTimer();
+  };
+
+  $('backBtn').onclick = $('editBtn').onclick = () => { clearInterval(timer); showScr('s1'); };
+  $('resendBtn').onclick = async () => {
+    $('resendBtn').disabled = true; $('oErr').textContent = '';
+    if (await sendFirebaseOtp()) startTimer();
+    else $('resendBtn').disabled = false;
+  };
+
+  const otps = [...document.querySelectorAll('.otp')];
+  const checkOtp = () => {
+    const ok = otps.every(o => o.value.length === 1);
+    $('verifyBtn').classList.toggle('dim', !ok); if (ok) $('oErr').textContent = '';
+    return ok;
+  };
+  otps.forEach((el, i) => {
+    el.oninput = () => {
+      const v = norm(el.value);
+      if (v.length > 1) { v.slice(0, 6).split('').forEach((c, j) => { if (otps[j]) otps[j].value = c; }); otps[Math.min(v.length, 5)].focus(); }
+      else { el.value = v; if (v && i < 5) otps[i + 1].focus(); }
+      checkOtp();
+    };
+    el.onkeydown = e => { if (e.key === 'Backspace' && !el.value && i > 0) otps[i - 1].focus(); };
+    el.onpaste = e => {
+      e.preventDefault();
+      const v = norm((e.clipboardData || window.clipboardData).getData('text')).slice(0, 6);
+      v.split('').forEach((c, j) => { if (otps[j]) otps[j].value = c; });
+      if (v.length) otps[Math.min(v.length, 5)].focus(); checkOtp();
+    };
+  });
+
+  $('verifyBtn').onclick = async () => {
+    if (!checkOtp()) { $('oErr').textContent = (L[lang] || L.en)[12]; otps.find(o => !o.value)?.focus(); return; }
+
+    if (DEMO_MODE) {
+      clearInterval(timer);
+      $('nErr').textContent = '';
+      toast('✅ ' + msgText('ডেমো ভেরিফিকেশন সফল!', 'Demo Verification Successful!'));
+      showScr('sProf'); $('nameInp').focus();
+      return;
+    }
+
+    if (!confirmationResult) { $('oErr').textContent = msgText('আবার OTP পাঠান!', 'Please resend OTP!'); return; }
+
+    const code = otps.map(o => o.value).join('');
+    $('verifyBtn').disabled = true; $('verifyBtn').textContent = 'Verifying...';
+    try {
+      const res = await confirmationResult.confirm(code);
+      clearInterval(timer);
+      if (res.user?.displayName) {
+        $('nameInp').value = res.user.displayName;
+        $('saveProfBtn').classList.add('ready');
+      }
+      $('nErr').textContent = '';
+      toast('✅ ' + msgText('ফোন নম্বর ভেরিফাই হয়েছে!', 'Phone number verified!'));
+      showScr('sProf'); $('nameInp').focus();
+    } catch (err) {
+      $('oErr').textContent = fbErrorText(err);
+    } finally {
+      $('verifyBtn').disabled = false; $('verifyBtn').textContent = (L[lang] || L.en)[9];
+    }
+  };
+
+  $('profPick').onclick = () => $('profInp').click();
+  $('profInp').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    profPhoto = await fileToDataURL(file, 256);
+    $('profPic').innerHTML = `<img src="${esc(profPhoto)}" />`;
+    saveState();
+  };
+  $('nameInp').oninput = e => {
+    $('nErr').textContent = '';
+    $('saveProfBtn').classList.toggle('ready', e.target.value.trim().length >= 2);
+  };
+  $('nameInp').onkeydown = e => { if (e.key === 'Enter') $('saveProfBtn').click(); };
+  $('profBack').onclick = () => showScr(profSaved ? 'sMenu' : 's2');
+
+  const enterHome = () => {
+    $('meBtn').innerHTML = profPhoto ? `<img src="${esc(profPhoto)}" />` : esc((userName[0] || 'U').toUpperCase());
+    $('adBanner').style.display = isPrem ? 'none' : 'flex';
+    renderStories(); applyPrivacy(); showScr('s3');
+  };
+
+  $('saveProfBtn').onclick = async () => {
+    const n = $('nameInp').value.trim();
+    if (n.length < 2) { $('nErr').textContent = (L[lang] || L.en)[21] + '!'; $('nameInp').focus(); return; }
+    if (!DEMO_MODE && auth.currentUser) {
+      try { await updateProfile(auth.currentUser, { displayName: n }); } catch {}
+    }
+    userName = n; profSaved = true;
+    saveState();
+    enterHome();
+  };
+
+  if (!DEMO_MODE) {
+    onAuthStateChanged(auth, user => {
+      if (!user) return;
+      fullPhone = user.phoneNumber || fullPhone;
+      const resolvedName = user.displayName || userName;
+      if (resolvedName && !profSaved) {
+        userName = resolvedName; profSaved = true;
+        $('nameInp').value = userName;
+        $('saveProfBtn').classList.add('ready');
+        enterHome();
+      } else if (!profSaved && !$('sProf').classList.contains('on')) {
+        $('nErr').textContent = '';
+        showScr('sProf');
+      }
+    });
+  }
+
+  const initC = C.find(x => x.iso === selIso);
+  if (initC) $('cCode').textContent = initC.code;
+  setLang(lang);
+</script>
+</body>
+</html>
